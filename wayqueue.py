@@ -61,3 +61,46 @@ class Queue:
                 (retry_at is None, retry_at or 0, job["id"], job["token"])).rowcount == 1
 
 
+    def cancel(self, key):
+        """Retire a waiting job permanently. Claimed jobs are protected."""
+        with self.db:
+            return self.db.execute(
+                "UPDATE wayqueue SET done=1,due=0 WHERE id=? AND done=0 AND token IS NULL",
+                (key,)).rowcount == 1
+
+    def reschedule(self, key, due):
+        """Move a waiting job without changing its body or attempt count."""
+        if not math.isfinite(due):
+            raise ValueError("due must be finite")
+        with self.db:
+            return self.db.execute(
+                "UPDATE wayqueue SET due=? WHERE id=? AND done=0 AND token IS NULL",
+                (due, key)).rowcount == 1
+
+    def extend(self, job, until, *, now=None):
+        """Move a live lease forward to an absolute Unix timestamp."""
+        if not math.isfinite(until):
+            raise ValueError("until must be finite")
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            if now is None:
+                now = time.time()
+            if not math.isfinite(now):
+                raise ValueError("now must be finite")
+            return self.db.execute(
+                """UPDATE wayqueue SET due=? WHERE id=? AND token=?
+                   AND done=0 AND due>? AND due<?""",
+                (until, job["id"], job["token"], now, until)).rowcount == 1
+
+    def stats(self, *, now=None):
+        """Count jobs by state in one snapshot, including zero counts."""
+        if now is None:
+            now = time.time()
+        if not math.isfinite(now):
+            raise ValueError("now must be finite")
+        return dict(self.db.execute("""
+            SELECT count(CASE WHEN done=0 AND due<=? THEN 1 END) AS ready,
+                   count(CASE WHEN done=0 AND due>? AND token IS NULL THEN 1 END) AS scheduled,
+                   count(CASE WHEN done=0 AND due>? AND token IS NOT NULL THEN 1 END) AS leased,
+                   count(CASE WHEN done=1 THEN 1 END) AS closed
+            FROM wayqueue""", (now, now, now)).fetchone())

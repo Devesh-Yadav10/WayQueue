@@ -41,6 +41,30 @@ with Queue("reminders.db") as q:
 
 SQLite serializes writes. Use local storage. Completed records remain in the file, so avoid sensitive bodies and plan retention. There is no retry limit or built-in scheduler.
 
+## Managing jobs in 0.2.0
+
+Existing 0.1.0 files need no migration. All times are absolute Unix seconds except the lease duration.
+
+```python
+from wayqueue import Queue
+
+with Queue(":memory:") as q:
+    q.add("class", "Class begins", 100)
+    q.add("draft", "Unused", 100)
+    q.cancel("draft")
+    q.reschedule("class", 120)
+    job = q.claim(now=120, lease=30)
+    q.extend(job, until=180, now=140)
+    print(q.stats(now=150))  # ready=0, scheduled=0, leased=1, closed=1
+    q.finish(job)
+```
+
+- `cancel(key)` permanently closes a waiting job. Its key stays reserved.
+- `reschedule(key, due)` moves a waiting job, including a pending retry. It preserves payload and attempts.
+- Both return False for missing, closed or claimed jobs. Even after expiry a claim token protects the job until it is reclaimed or released by its owner.
+- `extend(job, until)` returns True only for the current, unexpired claim and a strictly later deadline. If it fails, check ownership before doing more work.
+- `stats()` scans the queue in one query. Ready includes expired claims. Scheduled counts future unclaimed work. Leased counts live claims. Closed includes completions and cancellations. Avoid polling large queues frequently.
+
 ## Examples
 
 - [Telegram](https://github.com/Oghonazarovpm/WayQueue/blob/main/examples/telegram.py) sends one real message with BOT_TOKEN and CHAT_ID from the environment. Run again to process a due retry.
