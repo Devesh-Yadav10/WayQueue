@@ -48,6 +48,9 @@ SQLite serializes writes. Use local storage. Completed records remain in the fil
 
 ## Contributing
 
+[Contributor guide](https://github.com/Oghonazarovpm/WayQueue/blob/main/CONTRIBUTING.md) · [Roadmap](https://github.com/Oghonazarovpm/WayQueue/blob/main/docs/roadmap.md) · [Практикум на русском](https://github.com/Oghonazarovpm/WayQueue/blob/main/docs/workshop-ru.md)
+
+
 Run `python -m unittest -v`. Include a regression test for fixes. Report issues with Python and SQLite versions and a minimal example without credentials or user data.
 
 Distributed under the [MIT License](https://github.com/Oghonazarovpm/WayQueue/blob/main/LICENSE).
