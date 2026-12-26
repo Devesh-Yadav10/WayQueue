@@ -1,12 +1,23 @@
 # WayQueue
 
+[![PyPI version](https://img.shields.io/pypi/v/wayqueue)](https://pypi.org/project/wayqueue/) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/Oghonazarovpm/WayQueue/blob/main/LICENSE) [![Tests](https://github.com/Oghonazarovpm/WayQueue/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Oghonazarovpm/WayQueue/actions/workflows/ci.yml)
+
 Schedule reminders in a local SQLite file with Python 3.9+ and no runtime dependencies.
 Useful for small bots and teaching background jobs on one machine.
 
+## Installation
+
+Install from [PyPI](https://pypi.org/project/wayqueue/) using Python 3.9 or later:
+
+```bash
+pip install wayqueue
+```
+
+For a local checkout, run `python -m pip install .`.
+
 ## Try it
 
-From a checkout run `python -m pip install .`, then run this example twice.
-Only the first run prints the reminder.
+Run this example twice using the same database. Only the first run prints the reminder.
 
 ```python
 import time
@@ -32,11 +43,11 @@ SQLite serializes writes. Use local storage. Completed records remain in the fil
 
 ## Examples
 
-- [Telegram](examples/telegram.py) sends one real message with BOT_TOKEN and CHAT_ID from the environment. Run again to process a due retry.
-- [Django](examples/django_reminders.py) goes in an installed app's management/commands directory with package initializers. Set WAYQUEUE_PATH in settings to a writable database path. Run `python manage.py django_reminders --demo`.
+- [Telegram](https://github.com/Oghonazarovpm/WayQueue/blob/main/examples/telegram.py) sends one real message with BOT_TOKEN and CHAT_ID from the environment. Run again to process a due retry.
+- [Django](https://github.com/Oghonazarovpm/WayQueue/blob/main/examples/django_reminders.py) goes in an installed app's management/commands directory with package initializers. Set WAYQUEUE_PATH in settings to a writable database path. Run `python manage.py django_reminders --demo`.
 
 ## Contributing
 
 Run `python -m unittest -v`. Include a regression test for fixes. Report issues with Python and SQLite versions and a minimal example without credentials or user data.
 
-MIT licensed.
+Distributed under the [MIT License](https://github.com/Oghonazarovpm/WayQueue/blob/main/LICENSE).
