@@ -62,3 +62,29 @@ class Tests(unittest.TestCase):
             self.q.claim(lease=float("nan"))
         with self.assertRaises(ValueError):
             self.q.finish(self.q.claim(now=10), retry_at=float("inf"))
+
+    def test_invalid_deadlines_leave_job_untouched(self):
+        for now, lease in [(1700000000, 1e-9), (1e308, 1e308),
+                           (float("nan"), 60), (float("inf"), 60)]:
+            with self.subTest(now=now, lease=lease):
+                with self.assertRaises(ValueError):
+                    self.q.claim(now=now, lease=lease)
+        self.assertEqual(self.q.claim(now=10)["attempts"], 1)
+
+    def test_fractional_deadline(self):
+        self.q.claim(now=10, lease=0.25)
+        self.assertIsNone(self.q.claim(now=10.24))
+        self.assertEqual(self.q.claim(now=10.25)["attempts"], 2)
+
+    def test_stale_retry_cannot_reschedule_new_owner(self):
+        first = self.q.claim(now=10)
+        second = self.q.claim(now=70)
+        self.assertFalse(self.q.finish(first, retry_at=71))
+        self.assertIsNone(self.q.claim(now=71))
+        self.assertTrue(self.q.finish(second))
+
+    def test_same_time_uses_key_order(self):
+        self.q.add("z", "last", 10)
+        self.q.add("b", "middle", 10)
+        self.assertEqual([self.q.claim(now=10)["id"] for _ in range(3)],
+                         ["a", "b", "z"])

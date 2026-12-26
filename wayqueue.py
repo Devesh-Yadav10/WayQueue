@@ -39,13 +39,16 @@ class Queue:
             self.db.execute("BEGIN IMMEDIATE")
             if now is None:
                 now = time.time()
+            deadline = now + lease
+            if not math.isfinite(deadline) or deadline <= now:
+                raise ValueError("lease must produce a finite deadline later than now")
             row = self.db.execute("""SELECT id,body,attempts FROM wayqueue
                 WHERE done=0 AND due<=? ORDER BY due,id LIMIT 1""", (now,)).fetchone()
             if row is None:
                 return None
             token = uuid.uuid4().hex
             self.db.execute("""UPDATE wayqueue SET token=?,due=?,attempts=attempts+1
-                WHERE id=?""", (token, now+lease, row["id"]))
+                WHERE id=?""", (token, deadline, row["id"]))
             return dict(row, token=token, attempts=row["attempts"]+1)
 
     def finish(self, job, *, retry_at=None):
@@ -56,4 +59,5 @@ class Queue:
             return self.db.execute("""UPDATE wayqueue SET done=?,due=?,token=NULL
                 WHERE id=? AND token=?""",
                 (retry_at is None, retry_at or 0, job["id"], job["token"])).rowcount == 1
+
 
