@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wayqueue"
+version = "0.1.0"
+description = "SQLite scheduling for small Python reminder workers"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+authors = [{name = "Oghonazarovpm"}]
+keywords = ["sqlite", "queue", "reminders", "scheduling"]
+
+[project.urls]
+Source = "https://github.com/Oghonazarovpm/WayQueue"
+Issues = "https://github.com/Oghonazarovpm/WayQueue/issues"
+
+[tool.setuptools]
+py-modules = ["wayqueue"]

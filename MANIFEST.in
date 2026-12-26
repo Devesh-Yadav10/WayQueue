@@ -1,0 +1,2 @@
+include test_queue.py
+recursive-include examples *.py
